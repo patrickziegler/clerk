@@ -55,12 +55,13 @@ def hanseatic_conv(path, verbose=False):
                     if words[1] != "-":
                         datetime.datetime.strptime(words[1], "%d.%m.%Y")
                     description = words[2]
+                    value = None
                     date_found = True
             except ValueError:
                 pass
 
             try:
-                if len(words) > 1 and (words[-2] == "-" or int(words[-2])):
+                if len(words) > 1 and (words[-2] == "-" or int(words[-2])) and "," in words[-1]:
                     value = float(words[-1].replace(".", "").replace(",", "."))
                 if None not in (date, description, value):
                     yield (date, description, value)
