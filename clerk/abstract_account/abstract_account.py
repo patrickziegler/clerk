@@ -76,8 +76,11 @@ class AbstractAccount:
         self.transactions.append(transaction)
 
     def update(self, update_file):
-        date_max = max(self.transactions, key=operator.itemgetter(0))[0]
-        self.transactions.extend(item for item in self.conv_update(update_file) if item[0] > date_max)
+        if len(self.transactions) > 0:
+            date_max = max(self.transactions, key=operator.itemgetter(0))[0]
+            self.transactions.extend(item for item in self.conv_update(update_file) if item[0] > date_max)
+        else:
+            self.transactions = self.conv_update(update_file)
 
     def export(self, output_file):
         remove_file(output_file)
