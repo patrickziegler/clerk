@@ -70,7 +70,7 @@ def deutschebank_conv(path, verbose=False):
         while i < len(text):
             if text[i][:2] in ("- ", "+ ") and "," in text[i]:
                 try:
-                    buf = float(text[i].replace(".", "").replace(",", ".").replace(" ", ""))
+                    buf = float("".join(text[i].split()[:2]).replace(".", "").replace(",", "."))
                     if date != None:
                         yield (
                             date,
@@ -79,13 +79,18 @@ def deutschebank_conv(path, verbose=False):
                         )
                     date, description, value = (None, "", buf)
                 except ValueError:
-                    pass
+                    print("Couldn't parse '" + text[i] + "'")
             elif i < len(text) - 1:
+                words = text[i].split()
+                words_next = text[i+1].split()
                 try:
-                    assert datetime.datetime.strptime(text[i] + str(year), "%d.%m.%Y")
-                    date = datetime.datetime.strptime(text[i+1] + str(year), "%d.%m.%Y")
-                    i += 1
-                except ValueError:
+                    assert datetime.datetime.strptime(words[0] + str(year), "%d.%m.%Y")
+                    try:
+                        date = datetime.datetime.strptime(words_next[0] + str(year), "%d.%m.%Y")
+                        i += 1
+                    except ValueError:
+                        date = datetime.datetime.strptime(words[1] + str(year), "%d.%m.%Y")
+                except (ValueError, AssertionError):
                     description += " " + text[i]
             i += 1
 
